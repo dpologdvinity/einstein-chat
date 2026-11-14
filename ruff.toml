@@ -1,0 +1,4 @@
+# Ruff settings shared by local runs and CI (ruff version pinned in requirements-dev.txt).
+target-version = "py311"
+line-length = 120
+extend-exclude = ["frontend"]

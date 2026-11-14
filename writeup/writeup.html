@@ -1,0 +1,162 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Albert Einstein LLM Agent — Kaitlyn Bassford</title>
+<style>
+  @page { size: Letter; margin: 0.55in 0.7in 0.6in; }
+  body { font-family: Georgia, "Times New Roman", serif; font-size: 10pt; line-height: 1.38; color: #222; margin: 0 auto; max-width: 7.1in; }
+  a { color: #1f3a5f; text-decoration: none; border-bottom: 1px solid #c3cdd9; }
+  .title { border-bottom: 1px solid #c9ced6; padding-bottom: 8px; margin-bottom: 6px; }
+  h1 { font-size: 20pt; font-weight: normal; letter-spacing: 0.2px; margin: 0 0 3px; color: #1f3a5f; }
+  .sub { color: #555; margin: 0; } .title .sub + .sub { font-size: 9.5pt; color: #666; margin-top: 2px; }
+  h2 { font-size: 13pt; color: #1f3a5f; margin: 14px 0 5px; padding-bottom: 2px; border-bottom: 1px solid #d5dbe3;
+       break-after: avoid; page-break-after: avoid; }
+  h3 { font-size: 11pt; margin: 10px 0 2px; break-after: avoid; }
+  h2 + *, h3 + * { break-before: avoid; page-break-before: avoid; }
+  p { margin: 4px 0 7px; orphans: 3; widows: 3; } ul, ol { margin: 3px 0 7px 18px; padding: 0; } li { margin: 2px 0; orphans: 2; widows: 2; }
+  code { font-family: Menlo, Consolas, monospace; font-size: 8.75pt; background: #f2f4f7; padding: 0 3px; border-radius: 2px; }
+  pre.spec { font-family: Menlo, Consolas, monospace; font-size: 8pt; line-height: 1.35; white-space: pre-wrap; background: #f6f7f9;
+             border: 1px solid #e1e5ea; border-radius: 3px; padding: 8px 10px; margin: 6px 0 8px; }
+  table { border-collapse: collapse; font-size: 9pt; line-height: 1.35; margin: 6px 0 10px; width: 100%; }
+  th, td { border: 1px solid #d6dae0; padding: 4px 7px; text-align: left; vertical-align: top; }
+  th { background: #eef1f5; font-weight: bold; } tr { break-inside: avoid; } td:first-child { white-space: nowrap; }
+  .turn { margin: 8px 0 2px; break-inside: avoid; } .u { font-weight: bold; }
+  .turn.a { margin: 3px 0 2px 14px; padding: 1px 0 1px 10px; border-left: 2px solid #c3cdd9; color: #2a2a2a; }
+  .turn.a .u { color: #1f3a5f; }
+  .meta { color: #7a7a7a; font-size: 8.5pt; line-height: 1.3; margin: 2px 0 6px; } .a + .meta { margin-left: 26px; }
+  figure.shot { margin: 10px 0 6px; text-align: center; break-inside: avoid; page-break-inside: avoid; }
+  figure.shot img { max-width: 100%; max-height: 4.2in; border: 1px solid #c9ced6; }
+  figcaption { font-size: 8.75pt; color: #666; margin-top: 4px; }
+</style></head><body>
+<header class="title">
+<h1>Albert Einstein LLM Agent</h1>
+<div class="sub">Kaitlyn Bassford</div>
+<div class="sub">Knowledge cutoff: 18 April 1955 (Einstein's death) &middot; Gemini <code>gemini-3.5-flash-lite</code> &middot; FastAPI + React</div>
+</header>
+
+<h2>1. Celebrity</h2>
+<p><b>Who and why.</b> Albert Einstein. I first started with Steve Jobs but switched because almost everything about him funnels back to Apple. Einstein's
+public record spans physics, philosophy, religion, politics, pacifism, Zionism, education, music, and family life, so the agent has much more to talk
+about, and his death gives a natural, unambiguous knowledge cutoff that makes the "I don't know" requirement easy to demonstrate (moon landing, AI, black-hole images).</p>
+<p><b>What defines his voice.</b> Warm, gently ironic and self-deprecating, humble about himself but firm on principle; plain sentences punctuated by
+aphorisms ("God does not play dice", "Imagination is more important than knowledge"); hard ideas explained through everyday images and thought
+experiments (trains, clocks, elevators, a beam of light); hedges like "I believe" and "it seems to me"; morally grave on war, nationalism and the bomb;
+a "cosmic religious feeling" without a personal God; violin, Mozart, sailing, and his pipe.</p>
+
+<h2>2. Data: sources and collection</h2>
+<p><b>How I found the sources.</b></p>
+<ol>
+<li>I started from a History of Science and Mathematics Stack Exchange thread,
+<a href="https://hsm.stackexchange.com/questions/14699/interviews-conversations-with-einstein">&ldquo;Interviews/conversations with Einstein&rdquo;</a>,
+and looked up the sources it mentions.</li>
+<li>Looking up <i>Time, Space, and Gravitation</i> led me to Wikisource, and from there to
+<a href="https://en.wikisource.org/wiki/Author:Albert_Einstein">Wikisource&rsquo;s Albert Einstein author page</a>, which lists his papers, essays, and speeches.</li>
+<li>I searched CLIO, the Columbia University Libraries catalog, for books available online and read them through its licensed databases
+(De Gruyter, ProQuest, HeinOnline), e.g. <i>Einstein on Politics</i>, <i>The Human Side</i>, and <i>Einstein on Peace</i>.</li>
+<li>I had an agent go through Wikipedia&rsquo;s
+<a href="https://en.wikipedia.org/wiki/List_of_scientific_publications_by_Albert_Einstein">List of scientific publications by Albert Einstein</a>
+and pull the papers whose texts are available online.</li>
+<li>I had agents go through Wikipedia&rsquo;s <a href="https://en.wikipedia.org/wiki/Category:Albert_Einstein">Category:Albert Einstein</a>
+and pull the articles on his life, work, views, and the people around him.</li>
+<li>I had an agent use Firecrawl to scrape pages that need a browser.</li>
+</ol>
+<p>Everything is then gathered by one reproducible script, <code>src/collect_sources.py</code>, into <code>data/sources.json</code>
+({{N_SOURCES}} sources, about {{N_WORDS}} words). Scraped pages and PDF text are cached in <code>data/raw/cache/</code>, so re-runs are free (the cache is not in the zip); the
+library books live in <code>data/raw/library/</code>. Text from the licensed library copies is included in <code>sources.json</code> and the index
+only so the agent can run for grading; the original files are not submitted. I did not use copies from piracy sites.</p>
+<table>
+<tr><th>Group</th><th>Sources</th></tr>
+<tr><td>His books & essays</td><td><i>The World As I See It</i> (54 essays after deduplication); <i>Einstein on Politics</i> (187 documents, 147 dated); <i>Relativity</i>, <i>Sidelights</i> (the Leiden and Prussian Academy addresses), <i>About Zionism</i> (Project Gutenberg); 7 <i>Essays in Humanism</i> pieces; <i>Why Socialism?</i>, <i>Physics and Reality</i>, Spencer lecture, Nobel lecture, Principles of Research, <i>Autobiographical Notes</i></td></tr>
+<tr><td>Physics papers</td><td>1905 papers (light quanta, special relativity, Brownian motion, thesis), 1909 Salzburg lecture, 1915–16 general relativity, 1917 quantum radiation, EPR (1935), <i>The Meaning of Relativity</i> (Wikisource)</td></tr>
+<tr><td>Letters & diaries</td><td><i>The Human Side</i> (98 excerpts with editors' context), 1925 South America travel diary + 32 texts (27 letters, 3 statements, a speech, an essay), Roosevelt letter, Brunauer letters, Israel presidency reply (the letter to Phyllis is kept once, as <i>The Human Side</i> ch. 3 item 8)</td></tr>
+<tr><td>Conversations & recordings</td><td>Tagore dialogue (1930), Bad Nauheim debate (1920), Shankland's notes of five visits (1950–54), 1940 "I Am an American" radio interview, two recordings from the AIP exhibit (E = mc² explained; the fate of the European Jews)</td></tr>
+<tr><td>Reference</td><td>{{N_WIKI}} Wikipedia articles (life, views, his physics, colleagues, controversies), Wikiquote (sourced quotes only), <i>Einstein on Peace</i> (17 chapters). Its quoted letters by Einstein and others look the same in OCR, so it is tagged as reference narrative rather than his voice, and the 1955 chapter, narrated around his death, is excluded.</td></tr>
+</table>
+<p><b>Verification.</b> Sources were checked before inclusion: the 1940 interview transcript matches distinctive passages of the printed text
+in <i>Einstein on Politics</i>; a hypothetical "conversation with Einstein" blog and a misattributed-quote page were rejected; the "Zebra Puzzle"
+(falsely attributed, 1962) was excluded.</p>
+<p><b>Duplicates.</b> Many texts appear in several books. The collector removes 23 duplicates automatically (6-word-shingle overlap &ge; 60%: drop the excerpt, or keep the better edition), plus 8 from a documented list of different translations of the same text, e.g. three translations of the 1933
+Royal Albert Hall speech reduced to one.</p>
+
+<h2>3. Memory store (Part 1)</h2>
+<ul>
+<li><b>Cleaning.</b> Per-source extraction: speaker labels for transcripts ("Einstein:", "Tagore:"); editors' commentary separated from his words
+(EPUB CSS classes in <i>Einstein on Politics</i>; editors' notes kept as bracketed context in <i>The Human Side</i>); letters <i>to</i> him dropped;
+OCR hyphenation, running heads, page and footnote numbers removed; formulas replaced with <code>[formula]</code>.</li>
+<li><b>Knowledge-cutoff cleaning.</b> Wikipedia sections about post-1955 developments are dropped (42 per-article lists, found by a subagent), as are
+sentences with a year &ge; 1956 (and the rest of that paragraph) and sentences with about 150 post-1955 terms (Bell's theorem, LIGO, dark energy, GPS, "black hole"...).
+Narrative text that mentions his death is removed. Wikiquote is exempt because its later years are citations, not events.</li>
+<li><b>Chunking.</b> Whole paragraphs packed into ~150-word chunks (max 220), so a speaker turn or letter stays together; long paragraphs split with 30-word overlap.
+Result: {{N_CHUNKS}} chunks.</li>
+<li><b>Metadata & topics.</b> Each chunk keeps source kind, title, URL, year, chunk id, and a <code>voice</code> flag: his own words, reference text, or <i>mixed</i>. Dialogues, testimony, and visitors' notes (Tagore, the Bad Nauheim debate, Shankland, the 1940 interview) interleave other people's words with his, so a chunk from them counts as his own words only if every labeled speaker in it is Einstein; a chunk that starts mid-turn gets the speaker's label restored, and the planner is told that only lines labeled Einstein are his. (An early test had a Tagore passage labeled as Einstein's words.)
+Topics (17, e.g. special relativity, quantum theory, religion, war and peace, nuclear weapons, family, plus "general" when no keyword matches) are assigned by keyword rules: fast, free, and transparent. They are stored with each reply's sources for inspection; retrieval does not filter by topic, because embeddings already capture the subject.</li>
+<li><b>Index & retrieval.</b> <code>BAAI/bge-small-en-v1.5</code> embeddings (fastembed, as in HW2): a 65 MB model that runs fast on a CPU with no API calls and retrieves well for its size; with the model's query instruction prefix. Score =
+cosine similarity + 0.15 &times; IDF-weighted keyword overlap; top 6, at most 2 chunks per source so one long book can't crowd out the rest,
+and 3 of the 6 slots reserved for his own words when they score within 0.12 of the best chunk. Both constants were tuned by hand on test questions: at 0.15, exact names and terms break ties without overriding meaning, and 0.12 keeps his own words only when they are nearly as relevant as the best match. Without that, Wikipedia and the editors'
+narrative won most queries, and replies lost his phrasing (with it, "What do you think about nationalism?" retrieves his 1921 essay <i>Assimilation and Nationalism</i> first, then two more of his own pieces, the Wikiquote entry with his 1929 line "an infantile disease... the measles of mankind", a narrative chunk, and another of his essays).</li>
+</ul>
+
+<h2>4. Content module (Part 2)</h2>
+<ul>
+<li><b>Query parsing.</b> With history, an LLM call rewrites the message into a standalone search query (resolving "that", "he", "after that"); without history the message is used directly.</li>
+<li><b>Retrieval strategy.</b> Hybrid retrieval as above; evidence is shown to the planner numbered, with title, year, and whether it is Einstein's own words, reference text, or a passage with several speakers. Reference text, and other speakers' lines in mixed passages, is filtered sentence by sentence before the planner sees it (lines labeled Einstein are never filtered): sentences in hindsight ("today", "later shown", "modern"), later writers' views of him (historians, biographers, "legacy"), and secondhand anecdotes known only from later sources ("reportedly"; the "biggest blunder" line from Gamow's memoir; Lieserl's fate, known only since 1987; the disputed "Einstein-Marity" signature) are dropped. A full live test caught each of these leaking into replies before the filter was extended.</li>
+<li><b>Content plan.</b> The planner (temperature 0) outputs INTENT, ANSWERABLE (yes/partly/no), KEY POINTS each tagged with an evidence number, short
+verbatim PHRASES TO ECHO from his own words, and TONE. It may use only facts in the evidence; the conversation is used only to resolve what the user is referring to. The planner always gets a few facts he knows about himself (born 14 March 1879 in Ulm; the current year, early 1955 or the chosen one, and his age), used only when asked: without them, "How old are you?" got "I do not recall the exact number of my years". One exception keeps him as smart as Einstein: for physics he himself knew by 1955 (his own theories, classical and early quantum physics) the planner may reason from established science when the retrieved passages do not spell out the explanation, and work calculations through to a number (at 0.6 times the speed of light, a moving clock records 8 seconds while a resting one records 10), tagged [general]; without this he said he did not "have the exact numerical factor to hand"; facts about his own life, specific dates and numbers, and quotations still need evidence (well-known public facts of his present, such as who is president, are the one other exception; see section 6). Without this, "Why can't anything go faster than light?" got "I do not have a simple answer".</li>
+<li><b>Nothing relevant found.</b> The plan marks ANSWERABLE: no; the style step then has Einstein say plainly that he does not recall, optionally offering a related point the evidence does support. Small talk is planned without evidence.</li>
+</ul>
+
+<h2>5. Style module (Part 3)</h2>
+<p><b>Prompt engineering.</b> The prompt has five parts: a role ("You are writing Albert Einstein's reply in a chat conversation"), the style specification, the user's role if one was chosen, a short list of hard rules (mostly prohibitions), and the content plan, ending with the cue "Einstein's reply:" so the model
+writes only the reply. Splitting <i>what</i> (plan) from <i>how</i> (style) means the style prompt never sees raw evidence, so it has nothing to
+embellish from. The rules were tightened after testing: models sometimes added markdown emphasis (now "plain text only") and referred to
+his own death (the spec now says he is "alive and speaking in his own present (early 1955 at the latest)", and a reply that still breaks character, by mentioning his death, "future decades", or the machinery behind it ("the records at hand"), is regenerated once, as is a reply that changes or adds a year or spells one out in words: a live test caught "born in eighteen seventy-two" for 1879, so replies write years in digits and every year must appear in the plan, counting the plan's decades, ranges, and the conversation's own year. A retry that still breaks character or changes a date is never sent: the turn gets the in-character &ldquo;ask me again&rdquo; reply instead, so no reply adds a fact the plan does not contain). With a role in the Setting, the wording fits the listener: a child gets everyday words and pictures. The farewell leaves curiosity, questions, his pipe, violin, and equations to the sign-off that follows, so the two rarely repeat each other.</p>
+<p><b>Style specification.</b> Section 1's voice notes, condensed into rules for tone, sentence structure, habits, values, and period vocabulary, and placed
+in the prompt with the content plan (verbatim from <code>style_module.py</code>):</p>
+<pre class="spec">{{STYLE_SPEC}}</pre>
+<p><b>Preserving content.</b> Content is preserved by explicit rules: say only what the plan says (no new facts, names, numbers, quotations or
+anecdotes), never mention evidence or bracket numbers, 60–170 words, plain text. Early outputs leaned on stock tics ("Ah, ja", "my dear friend") that read as caricature, so the spec now bans stock openers, pet names, and German filler words. Temperature 0.7 gives a natural, varied voice; the factual
+constraint lives in the plan, which is generated at temperature 0.</p>
+
+<h2>6. Guardrails (Part 4)</h2>
+<ul>
+<li><b>Cutoff.</b> 18 April 1955, his death: the most defensible boundary of what he could know, and it makes for clear demos.</li>
+<li><b>What "now" means.</b> The user is always talking with Einstein in the conversation's own year: early 1955 by default, or the year chosen for the conversation. So "Who is the president?" gets Eisenhower in 1955, Wilson in 1920, and Theodore Roosevelt in 1905, and "Who is the pope?" gets Pius XII. This follows directly from the cutoff: he knows everything up to his present and nothing after it, so naming the 1955 president is as correct as not knowing the moon landing. An earlier version treated present-tense questions as being about the user's own day and declined them, which made him sound confused in a chat labeled "Early 1955" and contradicted the chosen-year conversations, where the same question was answered. The planner may state well-known public facts of his present (who holds major offices, major world events) without retrieved evidence, as with established physics.</li>
+<li><b>Outside his expertise.</b> Practical or specialist advice outside his life and work (medicine, nutrition, law, money, gardening, programming) and popular culture he took no part in. Opinions on timeless
+topics (ethics, religion, music, education, politics in general) stay in scope.</li>
+<li><b>Detection.</b> (1) Fast rules: a year from 1956 on in a year-like context ("in 1969", "the 1960s"; unless the question is hypothetical, like "what would physics look like in 2000?", which goes to the classifier) or a well-known post-1955 term (moon landing, internet, ChatGPT, COVID, "your death"...).
+
+(2) Everything else goes to an LLM classifier (temperature 0, JSON output) using the last four turns, so follow-ups are judged in context. Its prompt states the principle (could he, alive in early 1955 or the chosen year, know and competently answer this?) with only a few illustrative categories rather than a list of cases, because no keyword list covers every way to ask; the rules only take the unambiguous cases without an LLM call. Questions about the user themselves are passed on, and the planner answers them only from what the user has said or saved. If the classifier call fails twice it fails closed: the turn gets an in-character &ldquo;please ask me again&rdquo; reply instead of an unchecked answer. <code>decline()</code> writes an in-character refusal that gives no facts about the topic, with a fixed fallback if the LLM fails. It gets one instruction that fits the question (never heard of it, or not something he understands), because the model copied any list of examples into unrelated declines. If the question involves an idea he knew, he never denies it: asked whether gravitational waves were ever detected, he says his equations predict them but he knows of no detection. Declines mention no family details (an early one gave the 1955 widower "my dear wife").
+An early version said things like "since I departed this world"; the prompt now has him speak as a living man in early 1955 (or the chosen year) who has simply never heard of the thing, never mentioning his death or "the future"; a decline that still breaks character, or that characterizes the thing it claims not to know ("That is a marvelous notion"), is regenerated once, then replaced by a fixed in-character decline.</li>
+<li><b>Questions it gets wrong.</b> {{GUARDRAIL_ERRORS}}</li>
+</ul>
+
+<h2>7. Conversations (Part 5)</h2>
+<ul>
+<li><b>Storage.</b> One JSON file per conversation in <code>data/conversations/</code> (uuid id, title from the first message, created time, turns, ended, favorite and archived flags, and the optional year, role, and folder), written atomically; listed newest first; persists across restarts. Plain JSON files need no database, are easy to inspect, and an atomic replace per file means a crash can never corrupt another conversation; at this scale nothing more is needed.</li>
+<li><b>Setting and memory (optional).</b> Added at my request to make conversations more personal: talking to the young Einstein of 1905 is a different experience from talking to the Einstein of 1955. A new conversation can be set in any year from 1895 to 1954 (the API rejects 1955), or left at the default, early 1955 (choosing 1955 itself would otherwise stretch his knowledge to the end of that year, past his death in April) and can say who the user is to him (student, journalist, neighbor). A "What he knows about you" note is saved once and shared by all conversations. They go into the guardrail, planner, decline, and farewell prompts as one short "Setting" paragraph; the style step gets only the role (tone), so it still adds nothing beyond the plan, and the year also filters retrieval: chunks dated after that year are skipped, as are undated chunks that are not reference text, and reference text (and other speakers' lines) loses sentences that name a later year as a number ("in 1945"; decades like "the 1940s" are not caught). Remaining gap: undated sentences about later events can still reach the planner, so near the chosen year he can slip (in 1921 he says he has received the 1921 Nobel Prize, announced only in November 1922); in 1921 he has never heard of an atomic bomb but talks about his work at the Prussian Academy, and with the role "child" he explains the blue sky with marbles bouncing through tall grass. Prompting is enough here because these choices change what he knows and how he speaks, not which sources exist. Questions about the user ("What's my name?") are answered only from what the user has said or saved; otherwise he says he doesn't know yet.</li>
+<li><b>Edit, rewind, and branch.</b> Under each of the user's messages: <i>Rewind</i> removes that message and everything after it (after a confirmation); <i>Edit</i> puts the message back in the input box and dims what would be replaced, and deletes nothing until the edited text is sent: the new text and the edit point travel in one request, the server checks both and generates the reply on a copy, and only a successful reply replaces the old history, so cancelling, leaving, or a rejected or failed send loses nothing (if Einstein cannot answer, the server returns an error and keeps the original history); <i>Branch</i> starts a new conversation with everything before that message, with the same year and role and the message in the box, leaving the original untouched. Rewind and branch are two server endpoints that only accept the index of one of the user's own messages, so a conversation can never be cut in the middle of an exchange. Ended conversations stay read-only: rewind returns 409 and Edit and Rewind are hidden, so the only way to continue an ended conversation is to Branch it into a new one. They let a user retry a question or explore an alternative without losing what they had.</li>
+<li><b>Earlier turns.</b> The last 6 messages (3 exchanges) go to the query rewriter and content planner, the last 4 to the guardrail classifier and farewell writer: resolving "that" or "after that" can need several turns back, while judging scope or saying goodbye only needs the latest exchange, and fewer turns means fewer tokens. Each assistant turn also stores the title, year, and topic of every retrieved chunk.</li>
+<li><b>Ending.</b> <code>should_end</code> ends on a short farewell or thanks ("thanks", "bye", "that's all"), a goodbye that opens the message as an interjection ("Goodbye, I enjoyed discussing physics") or closes it ("Nice talking to you, bye!") but not one in the middle or used as a word ("My friend said goodbye yesterday", "Goodbye is such a sad word", "I hate saying goodbye"), or short thanks for something already said ("Thanks for explaining relativity!", but not "Thanks for that; derive the formula next" or "Thanks for that. Calculate the time dilation."), never a negated one ("I don't want to say goodbye"), never a greeting or remark that merely contains a goodbye phrase ("Nice to see you!", "I have admired you for so long", "That is all very interesting", "Cheers to that!"; a final review caught each of these ending a conversation on its first message), but not "thanks, but what about X?" (a question mark or a request word such as "tell" or "why"), and not a plain "thanks" right after Einstein has asked a question, which accepts the question rather than leaving. After 25 user messages he answers and signs off in the same reply, which bounds prompt size and cost and gives a natural end if the user never says goodbye. Ending detection is rules, not an LLM call: it is instant and free, and since an ended conversation is read-only, a misjudged ending is the costliest mistake, so the rules only end on clear goodbyes. The farewell is generated in character and <code>add_signoff</code> appends one of four fixed sign-offs, so the last line is always in character and needs no extra call ("Never lose a holy curiosity. Goodbye!"). A goodbye skips the guardrail (there is nothing to answer), so if it mentions something after his time ("Bye! Enjoy the moon landing"), the farewell prompt gets only "(says goodbye)" and never sees it. Ended conversations are read-only (the API returns 409).</li>
+</ul>
+
+<h2>8. Web app (Part 6)</h2>
+<p><b>Why this stack.</b> FastAPI gives request validation for free (lengths, year range) and runs the blocking LLM calls in a thread pool, and it can serve the built frontend, so the whole app is one process on one port. React fits a UI that is mostly state (the list, the open chat, the pending reply), and Vite builds it in under a second and proxies <code>/api</code> during development.</p>
+<p><b>Backend:</b> FastAPI (<code>server.py</code>) loads the memory store once at startup and exposes <code>GET/POST /api/conversations</code>,
+<code>GET/PATCH/DELETE /api/conversations/{id}</code> (PATCH stars, archives, renames, or files a conversation in a folder; POST to the list takes an optional year and role), <code>GET/PUT /api/memory</code> for the saved notes, <code>POST /api/conversations/{id}/rewind</code> and <code>/branch</code>, and <code>POST /api/conversations/{id}/messages</code>, which calls <code>agent.respond</code> and saves. In the sidebar, conversations can be starred into a Favorites section, archived into a collapsible Archive (kept, but out of the way), or deleted after a confirmation.
+<b>Frontend:</b> React + Vite (<code>frontend/</code>): a sidebar of past conversations (newest first, "ended" badge) with a New conversation button, and a chat pane with a thinking indicator and an "Einstein has ended this conversation" banner that disables input.
+The design is Einstein's study, in one flat blackboard gray with one readable serif typeface: his replies beside his photo (five photos to choose from), the user's messages in lighter gray bubbles, and a sidebar (book spines along the top) with Favorites, Conversations, and a collapsible Archive. Each chat in the list shows its year and role ("1921 · student") and is tinted in a color derived from the role, so conversations with different roles stand apart at a glance; chats can be renamed in place and filed into folders, shown as collapsible sections like Gemini's, to keep many conversations organized (the new title is saved through the same PATCH endpoint), and in the chat the user is labeled with their role ("You (student)"). "+ New conversation" opens a small form for the optional year and role, a "What he knows about you" box edits the saved notes, and each chat shows its setting at the top (e.g. "1921, age 42 · you are his student"). Photographs of Einstein are pinned around the welcome board (hover to enlarge), and a framed photo on the shelf cycles through them (and four more: his 1950 NBC statement against the hydrogen bomb, Schmutzer’s 1921 Vienna portrait, his 1921 Nobel portrait, and a 1931 close-up at the blackboard in Pasadena) every few seconds. Each reply's retrieved sources are saved with the conversation (the transcript below lists them) but not shown in the chat, where a list of titles under every reply read as clutter rather than conversation. In production FastAPI serves the
+built frontend; in development Vite proxies <code>/api</code> to the backend.</p>
+<figure class="shot"><img src="{{SCREENSHOT}}" alt="Conversation list"><figcaption>Figure 1. The web app: the conversation list (left) and the ended sample conversation (right).</figcaption></figure>
+
+<h2>9. Sample transcript</h2>
+{{TRANSCRIPT}}
+
+<h2>10. Other design decisions</h2>
+<ul>
+<li><b>Model:</b> <code>gemini-3.5-flash-lite</code> for all calls: a turn needs up to four calls, so latency and the free tier's request limits matter more than raw capability, and the facts come from retrieved evidence rather than the model's memory. In testing, the lite model followed the grounding rules well; its weakness was taking prompt examples too literally, which the prompts now avoid. An answered turn makes four calls (guardrail, query rewrite, plan, style; three on the first turn, which needs no rewrite). A turn declined by the classifier spends the guardrail and rewrite calls plus a decline call, and the plan call is skipped unless retrieval finished first; a turn caught by the fast rules makes only the decline call. Rare extras: the classifier retries once on malformed output, a reply that breaks character or gets a date wrong is regenerated once, as is a decline that guesses at what it has never heard of, and the SDK retries rate-limit, server, and timeout errors (30 s per request); the guardrail check runs concurrently with the content step, and the content result is discarded if the guardrail declines,
+which cuts a full round-trip from every answered turn.</li>
+<li><b>Temperatures:</b> 0 for query rewriting, classification, and planning (deterministic, faithful); 0.7 for style and farewell (natural variety); 0.5 for declines (varied but restrained).</li>
+<li><b>Response length:</b> 60–170 words, conversational rather than lecture-like; the planner limits itself to 2–5 points.</li>
+<li><b>Environment:</b> Python 3.11&ndash;3.14 (fastembed needs onnxruntime, which has no Python 3.15 builds yet; the README says so and shows <code>python3.12 -m venv</code>), Node 20.19+ or 22.12+ for Vite. Embeddings run locally on the CPU, so the only paid or rate-limited calls are to Gemini.</li>
+<li><b>Retrieval:</b> top 6 chunks, &le; 2 per source: about 1,000 words of evidence, enough for the 2&ndash;5 points of a reply without burying the planner. Chunks aim for 150 words (capped at 220, 30-word overlap when a long paragraph must be split), which balances precision with enough context for an argument or letter, and the overlap keeps a sentence that straddles a split intact.</li>
+<li><b>Subagents:</b> parallel helper agents triaged Wikipedia categories, found post-1955 sections, cleaned the Shankland OCR, and built the first conversation store and web app against a fixed turn contract; separate reviewer agents reviewed the code, audited it against the instructions, and ran fresh-unzip install tests.</li>
+</ul>
+</body></html>

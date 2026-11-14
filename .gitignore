@@ -1,0 +1,23 @@
+__pycache__/
+.venv/
+.env
+frontend/node_modules/
+frontend/dist/
+data/conversations/
+# Licensed library downloads (De Gruyter, ProQuest, HeinOnline): not for redistribution
+data/raw/library/
+.fastembed_cache/
+.claude/
+data/user_memory.json
+writeup/writeup_filled.html
+.coverage
+# Download cache: ignored by default, so a newly cached copyrighted page can't be committed by accident. Only open
+# texts (see the license fields in data/sources.json) are tracked, by name.
+data/raw/cache/*
+!data/raw/cache/wiki/
+!data/raw/cache/brownian_motion_1905.txt
+!data/raw/cache/epr_1935.txt
+!data/raw/cache/molecular_dimensions_1905.txt
+data/visitors/
+writeup/transcript.json
+writeup/screenshot.png

@@ -1,0 +1,19 @@
+# Keep secrets, local state, and licensed raw files out of the build context.
+.env
+.git/
+.venv/
+.superpowers/
+.claude/
+.fastembed_cache/
+.ruff_cache/
+.coverage
+__pycache__/
+**/__pycache__/
+frontend/node_modules/
+frontend/dist/
+data/raw/
+data/conversations/
+data/visitors/
+data/user_memory.json
+docs/agents/
+writeup/

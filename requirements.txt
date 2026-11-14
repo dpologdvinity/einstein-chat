@@ -1,0 +1,14 @@
+# Python 3.11-3.14 (onnxruntime, needed by fastembed, has no Python 3.15 builds yet).
+# External dependencies. Lower bounds are the oldest versions with the features used here (e.g. the google-genai
+# retry and timeout options). requirements.lock pins the exact versions CI, the Docker image, and the demo use;
+# regenerate it with: uv pip compile requirements.txt -o requirements.lock --python-version 3.12. Developed with
+# google-genai 3.3, fastembed 0.9, fastapi 0.162,
+# uvicorn 0.54, numpy 2.5, and requests 2.34.
+google-genai>=3.3,<4
+httpx>=0.28  # with httpx2: the HTTP libraries google-genai uses; their errors are caught in src/llm.py
+httpx2>=2.16
+requests>=2.32
+fastembed>=0.9
+numpy>=2.0
+fastapi>=0.115
+uvicorn>=0.30

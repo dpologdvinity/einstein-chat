@@ -1,0 +1,109 @@
+<!doctype html>
+<!-- Project page for einstein-chat (GitHub Pages). Static: transcripts load from transcripts.json. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat with Albert Einstein</title>
+  <meta name="description" content="A conversational agent that answers as Albert Einstein, grounded in his writings, with a knowledge cutoff of April 1955.">
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <p class="eq">E = mc²</p>
+    <h1>Chat with Albert Einstein</h1>
+    <p class="lede">A conversational agent that answers as Einstein, grounded in his own papers, essays, and letters,
+      and in summaries of the rest. It knows nothing after his death on 18 April 1955, and you can meet him in any year
+      from 1895 on.</p>
+    <p class="actions">
+      <a class="button primary" id="demo-link" href="https://huggingface.co/spaces/DEMO_SPACE">Try the live demo</a>
+      <a class="button" href="https://github.com/dpologdvinity/einstein-chat">Source on GitHub</a>
+    </p>
+    <p class="note">The demo runs on your own Gemini API key
+      (<a href="https://aistudio.google.com/apikey">free from Google AI Studio</a>), kept only in your browser.</p>
+  </header>
+
+  <main>
+    <figure class="shot">
+      <img src="screenshot.png" alt="The app: a conversation list on a bookshelf sidebar, and a chat with Einstein on a blackboard background" width="1280" height="860">
+    </figure>
+
+    <section>
+      <h2>What it does</h2>
+      <ul>
+        <li><strong>Answers from evidence.</strong> Each reply is planned from passages retrieved from his writings
+          and from reference text; facts, dates, and names must come from that evidence.</li>
+        <li><strong>Stays in 1955.</strong> Questions about later events, about his own death, or far outside his
+          expertise get an in-character "I don't know", decided by a fast rule filter and an LLM classifier.</li>
+        <li><strong>Picks a year and a role.</strong> Start a conversation in 1921 as his student, and he knows only
+          what he knew then.</li>
+        <li><strong>Keeps conversations.</strong> Favorites, folders, archive, and Edit, Rewind, and Branch under your
+          own messages. A conversation ends with his goodbye.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>How a turn works</h2>
+      <ol>
+        <li>A rule filter declines obvious post-1955 questions with no LLM call.</li>
+        <li>In parallel: an LLM guardrail decides whether the question is in scope, while the content step rewrites a
+          follow-up into a standalone query, retrieves evidence (embedding plus keyword search over about 150-word
+          chunks), and writes a plan in which every claim cites its evidence.</li>
+        <li>The style step writes the plan in his voice without adding facts. A reply that breaks character or
+          changes a date is regenerated once, and never sent if it is still wrong.</li>
+      </ol>
+      <p>Gemini 3.5 Flash-Lite writes the text; <code>BAAI/bge-small-en-v1.5</code> embeds it on the CPU. The app is
+        FastAPI and React. Details are in
+        <a href="https://github.com/dpologdvinity/einstein-chat/blob/main/ARCHITECTURE.md">ARCHITECTURE.md</a>.</p>
+    </section>
+
+    <section>
+      <h2>Sources</h2>
+      <p>Every text in the corpus is in the public domain or openly licensed: his papers and lectures on Wikisource
+        and Project Gutenberg, Wikipedia articles, and public-domain printings of his essays and statements. Many of
+        his letters and political writings are only in copyrighted editions. Those are represented by short summaries
+        written in our own words (no quotations, checked against the originals), which he treats as background, never
+        as his own words. Each source records its license.</p>
+    </section>
+
+    <section>
+      <h2>Sample conversations</h2>
+      <p class="note">Model output from the public version of the app.</p>
+      <div id="transcripts"><p class="note">Loading…</p></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Photographs: public domain or openly licensed; see
+      <a href="https://github.com/dpologdvinity/einstein-chat/blob/main/docs/PHOTO_CREDITS.md">photo credits</a>.
+      Built as a course project, then made public.</p>
+  </footer>
+
+  <script>
+    // Render the sample transcripts: [{title, setting, turns: [{role, content}]}]
+    fetch('transcripts.json').then((r) => r.json()).then((items) => {
+      const root = document.getElementById('transcripts')
+      root.replaceChildren(...items.map((t) => {
+        const box = document.createElement('details')
+        const summary = document.createElement('summary')
+        summary.textContent = t.setting ? `${t.title} (${t.setting})` : t.title
+        box.append(summary)
+        for (const turn of t.turns) {
+          const p = document.createElement('div')
+          p.className = `turn ${turn.role}`
+          const who = document.createElement('span')
+          who.className = 'who'
+          who.textContent = turn.role === 'user' ? 'Visitor' : 'Einstein'
+          const text = document.createElement('p')
+          text.textContent = turn.content
+          p.append(who, text)
+          box.append(p)
+        }
+        return box
+      }))
+      root.firstElementChild?.setAttribute('open', '')
+    }).catch(() => { document.getElementById('transcripts').textContent = 'Could not load the transcripts.' })
+  </script>
+</body>
+</html>
