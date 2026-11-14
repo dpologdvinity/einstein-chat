@@ -1,6 +1,7 @@
 # Chat with Albert Einstein
 
-**[Live demo](DEMO_URL)** (bring your own Gemini key) · **[Project page](PAGES_URL)**
+**[Live demo](https://einstein-chat.onrender.com)** (bring your own Gemini key; the free server sleeps when idle, so the first visit takes
+about a minute) · **[Project page](https://dpologdvinity.github.io/einstein-chat/)**
 
 A conversational agent that answers as Albert Einstein, grounded in his own writings, letters,
 interviews, and papers, with a knowledge cutoff of his death on 18 April 1955.
@@ -29,7 +30,7 @@ interviews, and papers, with a knowledge cutoff of his death on 18 April 1955.
 ```text
 einstein-chat/
   server.py                 FastAPI backend (API + built frontend)
-  Dockerfile                public demo image (Hugging Face Space)
+  Dockerfile, render.yaml   public demo image and its Render deployment
   frontend/                 React + Vite app
   src/
     collect_sources.py      builds data/sources.json (open sources only; every source has a license)
@@ -171,10 +172,14 @@ docker run -p 7860:7860 einstein-chat      # http://localhost:7860
 
 ## Deploying the demo
 
-`.github/workflows/hf-space.yml` uploads the app to a Hugging Face Docker Space after CI passes on `main`. It needs
-the repository secret `HF_TOKEN` (a Hugging Face write token) and the repository variable `HF_SPACE` (for example
-`your-name/einstein-chat`). The Space's README comes from `deploy/space-README.md`. The project page in `site/` is
-published by `.github/workflows/pages.yml` (Settings → Pages → Source: GitHub Actions).
+The demo runs on [Render](https://render.com)'s free tier from `render.yaml`: a Docker web service built from the
+`Dockerfile`, with `PUBLIC_DEMO=1` and no secrets (visitors bring their own keys). It was created once in the Render
+dashboard (New → Blueprint → this repository); since then Render redeploys `main` whenever its CI checks pass. Free
+services sleep after 15 idle minutes and their disk is not kept across restarts, so demo conversations are temporary.
+The same image runs on any container host that sets `PORT` (or on port 7860).
+
+The project page in `site/` is published by `.github/workflows/pages.yml` (Settings → Pages → Source: GitHub
+Actions).
 
 ## Troubleshooting
 

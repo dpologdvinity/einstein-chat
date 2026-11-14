@@ -1,0 +1,15 @@
+# Render Blueprint for the public demo (free web service built from the Dockerfile).
+# Create it once in the Render dashboard: New -> Blueprint -> this repository. After that, Render redeploys main
+# only when its CI checks pass. Visitors bring their own Gemini key, so no secrets are configured here.
+services:
+  - type: web
+    name: einstein-chat
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/config
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: PUBLIC_DEMO
+        value: "1"

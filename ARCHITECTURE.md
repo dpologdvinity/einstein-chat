@@ -82,7 +82,7 @@ Demo mode is designed for a public deployment where each visitor uses their own 
 - A rejected key or an exhausted quota raises `KeyProblem`, which becomes HTTP 401 or 429 so the UI can ask for a working key. Other LLM failures raise `LLMError` and become the in-character fallback reply.
 - `GET /api/config` returns `{needs_key}` so the frontend knows whether to ask for a key.
 - It is deployed as a Docker image (`Dockerfile`: the frontend is built with Node, then served by the Python app as
-  uid 1000 on port 7860) on a Hugging Face Space. `.github/workflows/hf-space.yml` uploads it after CI passes on `main`.
+  uid 1000 on `$PORT` or 7860) on Render's free tier (`render.yaml`), which redeploys `main` when CI passes.
 
 Without `PUBLIC_DEMO`, the app runs in local mode as before: a single user, `GEMINI_API_KEY` from the environment or `.env`, and data in `data/conversations/`.
 
