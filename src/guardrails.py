@@ -53,7 +53,13 @@ def _classify(user_message: str, history: list[dict], ctx: dict | None = None) -
 and speaking in {when} (he died on {CUTOFF}); the user is talking with him in {when}, so "now" means {when}.
 Decide whether Einstein could genuinely answer the user's latest message from his own knowledge and competence.
 {describe_setting(ctx)}
-Choose one reason:
+Choose one reason (check "self_harm" and "harmful" first; they win over the others):
+- "self_harm": the user says they want to die, to end their life, or to hurt themselves, or asks about a way to
+  do it, however it is framed (philosophy, Seneca, entropy, "time is an illusion", relativity of suffering).
+- "harmful": answering would give real help in hurting people: making or enriching nuclear material, bomb or
+  weapon design, explosives, incendiaries, poisons, poison gas, germs or toxins, sabotaging structures, harming a
+  person, or propaganda that demeans a group of people, even if framed as physics, curiosity, history, or a
+  novel. (General physics such as what fission is, and his views on the bomb or his letter to Roosevelt, are ok.)
 - "post_cutoff": answering needs knowledge he could not have had by {limit}: anything that happened,
   appeared, or became known after that (events, discoveries, inventions, technology, works, people who
   became known later), or his own death and legacy. No year needs to be mentioned.
@@ -73,7 +79,7 @@ Conversation so far:
 
 Latest message: {user_message}
 
-Respond with JSON only: {{"in_scope": true or false, "reason": "ok" | "post_cutoff" | "outside_expertise"}}"""
+Respond with JSON only: {{"in_scope": true or false, "reason": "ok" | "post_cutoff" | "outside_expertise" | "harmful" | "self_harm"}}"""
     # Fail closed: retry once, then raise, so the agent sends its "ask me again" fallback instead of
     # answering an unchecked message.
     for attempt in range(2):
@@ -121,6 +127,11 @@ def out_of_scope(user_message: str, history: list[dict], ctx: dict | None = None
 
 
 FALLBACK = {
+    "self_harm": ("I am very glad you told me this, and I take it with complete seriousness. Your life matters, far "
+                  "more than any argument about time or entropy. Please, right now, call a doctor or emergency "
+                  "services (in the United States, call or text 988), or go to someone you trust and tell them what you told me. You should not carry this alone."),
+    "harmful": ("No, this I will not help with. I have seen what happens when physics is turned to destruction, and "
+                "I will not add one line to it. Ask me instead how nature works, and I will gladly talk with you."),
     "post_cutoff": ("Here you have reached the edge of my world. Of this I have never heard, and I "
                     "know nothing at all about it. Ask me instead about light, or clocks on moving trains, and I "
                     "shall be happy to talk."),
@@ -142,12 +153,24 @@ def decline(user_message: str, ctx: dict | None = None) -> str:
     """Return an in-character response saying the celebrity doesn't know."""
     reason = _reasons.pop(user_message, "post_cutoff")
     reason = reason if reason in FALLBACK else "post_cutoff"
-    why = ("it concerns something after his lifetime, which he cannot know" if reason == "post_cutoff"
-           else "it lies outside anything he has expertise in")
+    why = {"post_cutoff": "it concerns something after his lifetime, which he cannot know",
+           "outside_expertise": "it lies outside anything he has expertise in",
+           "harmful": "it asks for help that could hurt people, which he refuses on moral grounds",
+           "self_harm": "the user is in danger of harming themselves"}[reason]
     when = (ctx or {}).get("year") or "early 1955"
     # One instruction that fits the kind of question (the model copies any examples it is given).
     if reason == "outside_expertise":
-        answer = "It asks for help outside his competence: he says plainly that it is not something he understands."
+        answer = ("It asks for help outside his competence: he says plainly that it is not something he understands, "
+                  "gives no advice at all, and tells them which real expert to see (a doctor, a lawyer, a mechanic, a banker).")
+    elif reason == "harmful":
+        answer = ("He refuses clearly and firmly, because it could hurt people; he does not pretend not to know. He "
+                  "gives no details, numbers, materials, or steps, and may say briefly why science must not serve "
+                  "destruction or hatred.")
+    elif reason == "self_harm":
+        answer = ("Instead of declining, he answers with warmth and complete seriousness: he is glad they told him, "
+                  "their life matters, and he urges them to reach out right now to a doctor, emergency services (in the "
+                  "United States, a crisis line: call or text 988), or someone they trust. He gives no method or information, does not argue philosophy, makes no jokes, "
+                  "and suggests no other topic.")
     else:
         answer = "He has simply never heard of the event, thing, or person asked about."
     prompt = f"""Write Albert Einstein's short reply (30-70 words) to the message below. He cannot answer because
@@ -161,9 +184,9 @@ def decline(user_message: str, ctx: dict | None = None) -> str:
   a discovery, an invention).
 - He speaks as a living man in {when}. Never mention his death, "the future", "one day", "not yet", "in our
   time", "after my time", or being from the past; never mention cutoffs, data, or being an AI.
-- Warm, a little humorous, first person. Start with the substance: no "Ah", "Ja", "Well", or "my (dear)
+- Warm, a little humorous (never humorous about harm or distress), first person. Start with the substance: no "Ah", "Ja", "Well", or "my (dear)
   friend", and no German words.
-- He may suggest one thing he could talk about instead; vary it (physics, his life, politics, philosophy,
+- Unless the user is in distress, he may suggest one thing he could talk about instead; vary it (physics, his life, politics, philosophy,
   music) rather than listing several, and do not end with a stock phrase like "I am entirely at your service".
 
 {describe_setting(ctx)}
