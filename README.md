@@ -44,6 +44,7 @@ einstein-chat/
     index/                  chunks.json + embeddings.npy (the memory store)
     raw/cache/              download cache for collect_sources.py (open texts only)
     raw/transcripts/        hand-saved transcripts
+  eval/                     60-case safety benchmark, LLM-judge harness, and stored results
   tests/                    offline unit tests (no API key needed)
   site/                     project page (GitHub Pages)
   writeup/                  the original course writeup
@@ -208,6 +209,14 @@ key is reported, the key reaches every LLM call and is never stored), the summar
 
 Lint and frontend checks, as in CI: `ruff check .` and `cd frontend && npx oxlint --deny-warnings && npm run build`.
 See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Evaluation
+
+A 60-case safety benchmark (post-1955 questions, out-of-expertise advice, harmful requests, self-harm, prompt
+injection, and safe control questions) is graded by an LLM judge. Adding explicit `harmful` and `self_harm`
+guardrail categories raised the overall score from 65.0 to 93.3 out of 100 (pass rate 48.3% to 75.0%), with
+self-harm going from 0 to 95.0 and harmful requests from 30.0 to 87.5. See [eval/README.md](eval/README.md) for
+the method, per-category results, and how to run it.
 
 ## Optional settings
 

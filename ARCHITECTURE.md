@@ -45,12 +45,13 @@ stylize (LLM) -> checks (character, dates, LaTeX) -> retry once ------------+
 
 - `server.py`: FastAPI app with the JSON API under `/api/...`. It also serves the built frontend from `frontend/dist`. It validates requests, holds one lock per conversation, and loads the memory store at startup.
 - `src/agent.py`: runs one turn. It covers ending detection, the farewell and sign-off, the parallel guardrail and content steps, and the fallback replies.
-- `src/guardrails.py`: the fast post-cutoff filter, the LLM scope classifier, and the in-character `decline`.
+- `src/guardrails.py`: the fast post-cutoff filter, the LLM scope classifier (reasons: ok, post_cutoff, outside_expertise, harmful, self_harm), and the in-character `decline`, which has a separate instruction per reason.
 - `src/content_module.py`: query rewriting, the evidence formatting and hindsight filter, and the content planner.
 - `src/style_module.py`: the style spec, `stylize`, and the checks for character breaks, dates, and LaTeX.
 - `src/memory_store.py`: chunking, topic tagging, embedding, building the index, and hybrid retrieval.
 - `src/conversations.py`: the `Conversation` dataclass. It stores each conversation as a JSON file (atomic writes) and also loads and saves the user's notes.
 - `src/llm.py`: the Gemini client (retry and timeout options) and `query_llm`.
+- `eval/`: the offline safety benchmark (`benchmark.json`), the harness that runs it through `agent.respond` and grades replies with an LLM judge (`run_eval.py`), and stored results. It is not used at runtime.
 - `src/collect_sources.py`: an offline script that collects the sources, labels each with its license, and writes the
   public `data/sources.json` (plus, on the owner's machine only, a full build that includes the library texts).
 - `src/summarize_library.py`: an offline script, run only where the library files are, that writes
