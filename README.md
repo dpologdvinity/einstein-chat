@@ -1,7 +1,6 @@
 # Chat with Albert Einstein
 
-**[Live demo](https://einstein-chat.onrender.com)** (bring your own Gemini key; the free server sleeps when idle, so the first visit takes
-about a minute) · **[Project page](https://dpologdvinity.github.io/einstein-chat/)**
+**[Project page](https://dpologdvinity.github.io/einstein-chat/)** · **[Run locally](#running-it-locally)** (requires your own Gemini API key)
 
 A conversational agent that answers as Albert Einstein, grounded in his own writings, letters,
 interviews, and papers, with a knowledge cutoff of his death on 18 April 1955.
@@ -173,7 +172,7 @@ docker run -p 7860:7860 einstein-chat      # http://localhost:7860
 
 ## Deploying the demo
 
-The demo runs on [Render](https://render.com)'s free tier from `render.yaml`: a Docker web service built from the
+The public demo image can be deployed on [Render](https://render.com)'s free tier from `render.yaml`: a Docker web service built from the
 `Dockerfile`, with `PUBLIC_DEMO=1` and no secrets (visitors bring their own keys). It was created once in the Render
 dashboard (New → Blueprint → this repository); since then Render redeploys `main` whenever its CI checks pass. Free
 services sleep after 15 idle minutes and their disk is not kept across restarts, so demo conversations are temporary.
